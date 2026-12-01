@@ -25,7 +25,7 @@ sudo bash node-manager.sh
 **方式一：CDN 域名拉取（推荐，已加速）**
 
 ```bash
-bash -c "$(curl -fsSL https://dl.zhuzihan.com/node-manager.sh)"
+bash -c "$(curl -fsSL https://dl.zhuzihan.com/handsomezhuzhu/node-manager/main/node-manager.sh)"
 ```
 
 **方式二：GitHub 直连**
@@ -37,7 +37,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/handsomezhuzhu/node-mana
 **方式三：下载到服务器后运行（方便反复使用）**
 
 ```bash
-curl -fsSL -o /opt/node-manager.sh https://dl.zhuzihan.com/node-manager.sh
+curl -fsSL -o /opt/node-manager.sh https://dl.zhuzihan.com/handsomezhuzhu/node-manager/main/node-manager.sh
 bash /opt/node-manager.sh
 ```
 
@@ -97,12 +97,37 @@ bash /opt/node-manager.sh
 7. **验证**：
 
 ```bash
-curl -fsSL https://dl.zhuzihan.com/node-manager.sh | head -5
+curl -fsSL https://dl.zhuzihan.com/handsomezhuzhu/node-manager/main/node-manager.sh | head -5
 ```
 
 > 提示：GitHub raw 源站自带 5 分钟 `cache-control`，EdgeOne 默认遵循源站，无需精细调优。
 > 若回源失败，可在 EdgeOne 开启「回源跟随 302」或改用 jsDelivr 作为备用拉取地址：
 > `https://cdn.jsdelivr.net/gh/handsomezhuzhu/node-manager@main/node-manager.sh`
+
+## dl.zhuzihan.com = 通用 GitHub raw 加速域名
+
+该加速域名回源 `raw.githubusercontent.com` 且路径原样透传，因此可以拉取**任意公开仓库**的文件：
+
+```text
+https://dl.zhuzihan.com/<owner>/<repo>/<分支>/<文件路径>
+```
+
+| 文件 | 拉取地址 |
+|---|---|
+| 本脚本 | `https://dl.zhuzihan.com/handsomezhuzhu/node-manager/main/node-manager.sh` |
+| IP-Sentinel 安装脚本 | `https://dl.zhuzihan.com/hotyue/IP-Sentinel/main/install.sh` |
+| komari 安装脚本 | `https://dl.zhuzihan.com/komari-monitor/komari-agent/refs/heads/main/install.sh` |
+
+**边界说明：**
+- 只加速 `raw.githubusercontent.com`（仓库内文件内容）
+- ❌ 不包含 Releases 制品下载（`github.com/.../releases/download/...`，托管在 objects 域名）
+- ❌ 仅限公开仓库（私有仓库 raw 需要登录令牌，CDN 无法代取）
+- 非 `.sh` 文件也走同一加速域名；如需精细缓存可在 EdgeOne 缓存规则中按后缀补充
+
+**可选：短链重写**（让 `/node-manager.sh` 直接可用）
+在 EdgeOne「规则引擎 → URL 重定向」添加一条 302 规则：
+`/node-manager.sh` → `/handsomezhuzhu/node-manager/main/node-manager.sh`
+（拉取命令已带 `-L`，会自动跟随重定向）
 
 ## 注意事项
 
